@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { CandidateRadar } from "@/components/CandidateRadar";
-import { ArrowLeft, MapPin, Briefcase, Mail, Star, Quote } from "lucide-react";
+import { ArrowLeft, MapPin, Briefcase, Mail, Star, Sparkles, Quote } from "lucide-react";
 import { Link } from "wouter";
 
 export default function CandidateDetails() {
@@ -75,7 +75,7 @@ export default function CandidateDetails() {
               <div className="flex flex-col items-end">
                 <div className="text-4xl font-bold font-display text-primary">{candidate.ranking?.totalScore}</div>
                 <div className="text-sm font-medium text-muted-foreground uppercase tracking-wide">Total Score</div>
-                <Badge className="mt-2 bg-accent text-accent-foreground hover:bg-accent/90">Rank #{candidate.ranking?.rank}</Badge>
+                <Badge className="mt-2 bg-accent text-accent-foreground hover:bg-accent/90">Rank #{candidate.ranking?.ranking ?? "-"}</Badge>
               </div>
             </div>
           </div>
@@ -131,7 +131,7 @@ export default function CandidateDetails() {
                     <span className="font-medium text-muted-foreground">Sustainability</span>
                     <span className="font-bold">{scores.sustainability}/100</span>
                   </div>
-                  <Progress value={scores.sustainability} className="h-2 bg-secondary" indicatorClassName="bg-accent" />
+                  <Progress value={scores.sustainability} className="h-2 bg-secondary"/>
                 </div>
 
                 <div className="space-y-2">

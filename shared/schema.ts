@@ -1,39 +1,49 @@
-
-import { pgTable, text, serial, integer, jsonb, timestamp } from "drizzle-orm/pg-core";
+import {
+  mysqlTable,
+  int,
+  varchar,
+  text,
+  json,
+  timestamp,
+} from "drizzle-orm/mysql-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { relations } from "drizzle-orm";
 
 // === TABLE DEFINITIONS ===
 
-export const candidates = pgTable("candidates", {
-  id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  email: text("email").notNull(),
+export const candidates = mysqlTable("candidates", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  email: varchar("email", { length: 255 }).notNull(),
   avatarUrl: text("avatar_url"),
-  experienceYears: integer("experience_years").notNull(),
-  skills: jsonb("skills").$type<string[]>().notNull(), // Array of strings
+  experienceYears: int("experience_years").notNull(),
+  skills: json("skills").$type<string[]>().notNull(), // JSON array
   bio: text("bio").notNull(),
-  location: text("location").notNull(),
+  location: varchar("location", { length: 255 }).notNull(),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const evaluations = pgTable("evaluations", {
-  id: serial("id").primaryKey(),
-  candidateId: integer("candidate_id").references(() => candidates.id).notNull(),
-  crisisScore: integer("crisis_score").notNull(), // 0-100
-  sustainabilityScore: integer("sustainability_score").notNull(), // 0-100
-  motivationScore: integer("motivation_score").notNull(), // 0-100
-  aiFeedback: text("ai_feedback").notNull(), // Mock AI summary
+export const evaluations = mysqlTable("evaluations", {
+  id: int("id").autoincrement().primaryKey(),
+  candidateId: int("candidate_id")
+    .notNull()
+    .references(() => candidates.id),
+  crisisScore: int("crisis_score").notNull(), // 0–100
+  sustainabilityScore: int("sustainability_score").notNull(), // 0–100
+  motivationScore: int("motivation_score").notNull(), // 0–100
+  aiFeedback: text("ai_feedback").notNull(),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// While rankings can be computed, the assignment asks for a table
-export const rankings = pgTable("rankings", {
-  id: serial("id").primaryKey(),
-  candidateId: integer("candidate_id").references(() => candidates.id).notNull().unique(),
-  totalScore: integer("total_score").notNull(), // Average or weighted sum
-  rank: integer("rank").notNull(),
+export const rankings = mysqlTable("rankings", {
+  id: int("id").autoincrement().primaryKey(),
+  candidateId: int("candidate_id")
+    .notNull()
+    .unique()
+    .references(() => candidates.id),
+  totalScore: int("total_score").notNull(),
+  ranking: int("ranking").notNull(), // ✅ renamed
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
@@ -66,9 +76,20 @@ export const rankingsRelations = relations(rankings, ({ one }) => ({
 
 // === SCHEMAS ===
 
-export const insertCandidateSchema = createInsertSchema(candidates).omit({ id: true, createdAt: true });
-export const insertEvaluationSchema = createInsertSchema(evaluations).omit({ id: true, createdAt: true });
-export const insertRankingSchema = createInsertSchema(rankings).omit({ id: true, updatedAt: true });
+export const insertCandidateSchema = createInsertSchema(candidates).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertEvaluationSchema = createInsertSchema(evaluations).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertRankingSchema = createInsertSchema(rankings).omit({
+  id: true,
+  updatedAt: true,
+});
 
 // === TYPES ===
 

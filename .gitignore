@@ -1,6 +1,53 @@
-node_modules
-dist
+# -------------------------
+# Node
+# -------------------------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# -------------------------
+# Build output
+# -------------------------
+dist/
+build/
+.out/
+
+# -------------------------
+# Environment variables
+# -------------------------
+.env
+.env.*
+!.env.example
+
+# -------------------------
+# Logs
+# -------------------------
+logs/
+*.log
+
+# -------------------------
+# OS files
+# -------------------------
 .DS_Store
-server/public
-vite.config.ts.*
+Thumbs.db
+
+# -------------------------
+# Editor files
+# -------------------------
+.vscode/
+.idea/
+*.swp
+
+# -------------------------
+# Vite
+# -------------------------
+vite.config.ts.timestamp-*
+vite.config.js.timestamp-*
+
+# -------------------------
+# Misc
+# -------------------------
 *.tar.gz
+server/public/

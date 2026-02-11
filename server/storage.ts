@@ -1,4 +1,3 @@
-
 import { db } from "./db";
 import {
   candidates,
@@ -10,60 +9,135 @@ import {
   type InsertEvaluation,
   type Ranking,
   type InsertRanking,
-  type CandidateWithDetails
+  type CandidateWithDetails,
 } from "@shared/schema";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, sql } from "drizzle-orm";
 
 export interface IStorage {
-  // Candidates
   getCandidates(): Promise<CandidateWithDetails[]>;
   getCandidate(id: number): Promise<CandidateWithDetails | undefined>;
   createCandidate(candidate: InsertCandidate): Promise<Candidate>;
-  
-  // Evaluations
   createEvaluation(evaluation: InsertEvaluation): Promise<Evaluation>;
-  
-  // Rankings
   createRanking(ranking: InsertRanking): Promise<Ranking>;
   clearAllData(): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
+  // ======================
+  // GET ALL CANDIDATES
+  // ======================
   async getCandidates(): Promise<CandidateWithDetails[]> {
-    return await db.query.candidates.findMany({
-      with: {
-        evaluation: true,
-        ranking: true,
-      },
-      orderBy: desc(candidates.id), // Sort by ID usually, but rankings sort is handled in service/frontend
-    });
+    const rows = await db
+      .select({
+        candidate: candidates,
+        evaluation: evaluations,
+        ranking: rankings,
+      })
+      .from(candidates)
+      .leftJoin(evaluations, eq(evaluations.candidateId, candidates.id))
+      .leftJoin(rankings, eq(rankings.candidateId, candidates.id))
+      .orderBy(desc(candidates.id));
+
+    return rows.map((row) => ({
+      ...row.candidate,
+      evaluation: row.evaluation ?? undefined,
+      ranking: row.ranking ?? undefined,
+    }));
   }
 
+  // ======================
+  // GET SINGLE CANDIDATE
+  // ======================
   async getCandidate(id: number): Promise<CandidateWithDetails | undefined> {
-    return await db.query.candidates.findFirst({
-      where: eq(candidates.id, id),
-      with: {
-        evaluation: true,
-        ranking: true,
-      },
-    });
+    const rows = await db
+      .select({
+        candidate: candidates,
+        evaluation: evaluations,
+        ranking: rankings,
+      })
+      .from(candidates)
+      .leftJoin(evaluations, eq(evaluations.candidateId, candidates.id))
+      .leftJoin(rankings, eq(rankings.candidateId, candidates.id))
+      .where(eq(candidates.id, id));
+
+    if (rows.length === 0) return undefined;
+
+    const row = rows[0];
+    return {
+      ...row.candidate,
+      evaluation: row.evaluation ?? undefined,
+      ranking: row.ranking ?? undefined,
+    };
   }
 
+  // ======================
+  // CREATE CANDIDATE
+  // ======================
   async createCandidate(candidate: InsertCandidate): Promise<Candidate> {
-    const [newCandidate] = await db.insert(candidates).values(candidate).returning();
-    return newCandidate;
+  await db.insert(candidates).values({
+    ...candidate,
+    skills: Array.isArray(candidate.skills)
+      ? [...candidate.skills]
+      : [],
+  });
+
+  const [row] = await db
+    .select()
+    .from(candidates)
+    .where(eq(candidates.email, candidate.email));
+
+  if (!row) {
+    throw new Error("Failed to fetch inserted candidate");
   }
 
-  async createEvaluation(evaluation: InsertEvaluation): Promise<Evaluation> {
-    const [newEval] = await db.insert(evaluations).values(evaluation).returning();
-    return newEval;
+  return row;
+}
+
+
+  // ======================
+  // CREATE EVALUATION
+  // ======================
+  async createEvaluation(
+  evaluation: InsertEvaluation
+): Promise<Evaluation> {
+  await db.insert(evaluations).values(evaluation);
+
+  const [row] = await db
+    .select()
+    .from(evaluations)
+    .where(eq(evaluations.candidateId, evaluation.candidateId));
+
+  if (!row) {
+    throw new Error("Failed to fetch inserted evaluation");
   }
 
-  async createRanking(ranking: InsertRanking): Promise<Ranking> {
-    const [newRanking] = await db.insert(rankings).values(ranking).returning();
-    return newRanking;
+  return row;
+}
+
+
+  // ======================
+  // CREATE RANKING
+  // ======================
+ async createRanking(ranking: InsertRanking): Promise<Ranking> {
+  console.log("INSERTING RANKING:", ranking);
+
+  await db.insert(rankings).values(ranking);
+
+  const [row] = await db
+    .select()
+    .from(rankings)
+    .where(eq(rankings.candidateId, ranking.candidateId));
+
+  if (!row) {
+    throw new Error("Failed to fetch inserted ranking");
   }
 
+  return row;
+}
+
+  // ======================
+  // CLEAR ALL DATA
+  // ======================
   async clearAllData(): Promise<void> {
     await db.delete(rankings);
     await db.delete(evaluations);

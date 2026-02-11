@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { api, type CandidateWithDetails } from "@shared/routes";
+import { api } from "@shared/routes";
+import type { CandidateWithDetails } from "@shared/schema";
 
 export function useCandidates() {
   return useQuery({

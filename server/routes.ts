@@ -1,3 +1,4 @@
+console.log("ROUTES FILE LOADED");
 
 import type { Express } from "express";
 import type { Server } from "http";
@@ -26,7 +27,10 @@ export async function registerRoutes(
   });
 
   // Seed Data Endpoint
+  console.log("REGISTERING ROUTE:", api.seed.generate.path);
+
   app.post(api.seed.generate.path, async (req, res) => {
+    console.log("SEED ROUTE HIT");
     try {
       // Clear existing data to keep it clean (optional, but good for "assignment" mode)
       await storage.clearAllData();
@@ -45,7 +49,8 @@ export async function registerRoutes(
         const firstName = faker.person.firstName(sex);
         const lastName = faker.person.lastName();
         const name = `${firstName} ${lastName}`;
-        const email = faker.internet.email({ firstName, lastName });
+        const email = faker.internet.email({ firstName, lastName, provider: "example.com" }) + `.${i}`;
+
         const avatarUrl = `https://api.dicebear.com/7.x/avataaars/svg?seed=${firstName}${lastName}`;
         
         // Create Candidate
@@ -91,12 +96,17 @@ export async function registerRoutes(
       // Sort by score to determine rank
       candidatesData.sort((a, b) => b.totalScore - a.totalScore);
 
+      console.log(
+  "ABOUT TO INSERT RANKINGS. candidatesData length =",
+  candidatesData.length
+);
+
       // Insert Rankings
       for (let i = 0; i < candidatesData.length; i++) {
         await storage.createRanking({
           candidateId: candidatesData[i].candidateId,
           totalScore: candidatesData[i].totalScore,
-          rank: i + 1,
+          ranking: i + 1,
         });
       }
 

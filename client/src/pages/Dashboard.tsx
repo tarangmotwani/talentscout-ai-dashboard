@@ -35,7 +35,7 @@ export default function Dashboard() {
 
   // Sort candidates by total score (rank)
   const sortedCandidates = candidates?.slice().sort((a, b) => 
-    (a.ranking?.rank ?? 999) - (b.ranking?.rank ?? 999)
+    (a.ranking?.ranking ?? 999) - (b.ranking?.ranking ?? 999)
   );
 
   const filteredCandidates = sortedCandidates?.filter(c => {
@@ -180,7 +180,7 @@ export default function Dashboard() {
                 </Link>
               ))}
             </div>
-            <Link href="/candidates" className="w-full mt-4">
+            <Link href="/" className="w-full mt-4">
                <Button variant="ghost" className="w-full text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground">
                  View Leaderboard <ArrowRight className="ml-2 h-3 w-3" />
                </Button>
@@ -238,7 +238,7 @@ export default function Dashboard() {
                       className="group border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted"
                     >
                       <TableCell className="font-medium text-muted-foreground">
-                        #{candidate.ranking?.rank}
+                        #{candidate.ranking?.ranking}
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-3">
